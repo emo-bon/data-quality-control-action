@@ -46,14 +46,21 @@ def join_list(items):
     return "".join(f"{item};" for item in items)
 
 
+# HI ADDITION: values that mean NA; the whole cell is compared in lowercase; "να" is the Greek ΝΑ (#26)
+NA_VALUES = {"na", "n/a", "να"}
+
+# HI ADDITION: placeholders for values that are not there yet; a cell containing one counts as empty (#22, #31)
+PLACEHOLDERS = ["expected", "to be added"]
+
+
 def read_emobon_csv(path):
     df = (
         pd.read_csv(path, dtype=object, keep_default_na=False, na_values=[""])
         .astype(str)
         .map(lambda _: _.strip())
         .map(lambda _: "" if _ == "nan" else _)
-        .map(lambda _: "" if (_ == "NA") or (_ =="ΝΑ") else _)  # prevent unicode confusion by replacing both greek and latin NA)
-        .map(lambda _: "" if "expected" in _.lower() else _)
+        .map(lambda _: "" if _.lower() in NA_VALUES else _)                       # HI FIX: any case of NA, N/A or Greek ΝΑ (#26)
+        .map(lambda _: "" if any(p in _.lower() for p in PLACEHOLDERS) else _)    # HI FIX: placeholders like "expected …" or "to be added …" (#22, #31) 
     )
     df = df[~(df == "").all(axis=1)]  # drop empty rows
     return df
