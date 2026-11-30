@@ -59,10 +59,10 @@ def read_emobon_csv(path):
         .astype(str)
         .map(lambda _: _.strip())
         .map(lambda _: "" if _ == "nan" else _)
-        .map(lambda _: "" if _.lower() in NA_VALUES else _)                       # HI FIX: any case of NA, N/A or Greek ΝΑ (#26)
-        .map(lambda _: "" if any(p in _.lower() for p in PLACEHOLDERS) else _)    # HI FIX: placeholders like "expected …" or "to be added …" (#22, #31) 
+        .map(lambda _: "NA" if _.lower() in NA_VALUES else _)                       # HI FIX: any NA spelling becomes "NA", kept apart from empty cells (#26, #32)
+        .map(lambda _: "" if any(p in _.lower() for p in PLACEHOLDERS) else _)      # HI FIX: placeholders like "expected …" or "to be added …" (#22, #31) 
     )
-    df = df[~(df == "").all(axis=1)]  # drop empty rows
+    df = df[~df.isin(["", "NA"]).all(axis=1)]  # HI FIX: drop rows with only empty or NA cells (#32)
     return df
 
 
