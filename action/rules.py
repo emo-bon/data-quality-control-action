@@ -345,6 +345,33 @@ class CommonRuleArray:
 
         self.list_format = list_format
 
+
+        # HI ADDITION: report NA in a mandatory column, so the observatory can check it; empty cells stay "missing value" (#32)
+        def na_in_mandatory_column(data_model: DataModel) -> List[Violation]:
+            violations = []
+            for alias in self.aliases_observatory + self.aliases_sampling + self.aliases_measured:
+                table = data_model[alias]
+                for c in table.schema.columns:
+                    if c.nullable or c.label not in table.columns:
+                        continue
+                    for index, value in table[c.label].items():
+                        if value == data_model.na_literal:
+                            violations.append(
+                                Violation(
+                                    diagnosis="NA in mandatory column",
+                                    table=alias,
+                                    column=c.label,
+                                    row=index + 1,
+                                    value=value,
+                                    extended_diagnosis=f"{c.label} is mandatory; please check that NA is correct",
+                                )
+                            )
+            return violations
+
+        self.na_in_mandatory_column = na_in_mandatory_column
+
+        
+        
         def envo(column, aliases):
             def fn(data_model: DataModel) -> List[Violation]:
                 prefix = "http://purl.obolibrary.org/obo/ENVO_"
