@@ -74,10 +74,15 @@ def filter_logsheets(
     )
 
 
+# HI ADDITION: diagnoses reported as warnings; everything else in the report is an error (#32)
+WARNING_DIAGNOSES = {"NA in mandatory column"}
+
+
 def create_report(input_path, output_path):
-    df = pd.read_csv(input_path)
+    df = pd.read_csv(input_path, keep_default_na=False, na_values=[""])  # HI FIX: keep "NA" as text, so the report shows it (#32)
     df_report = pd.DataFrame()
     df_report["Diagnosis"] = df["diagnosis"]
+    df_report["LogLevel"] = np.where(df["diagnosis"].isin(WARNING_DIAGNOSES), "warning", "error")  # HI ADDITION: (#32)
     df_report["LogsheetType"] = np.select(
         [df["table"].str[0] == "s", df["table"].str[0] == "w"],
         ["sediment", "water"],
