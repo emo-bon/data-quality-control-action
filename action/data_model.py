@@ -27,6 +27,9 @@ class EMOBONRange(DataType):
 
 
 class EMOBONList(DataType):
+    # HI ADDITION: keep the BaseURI from the schema, so rules can build URLs from it (#16)
+    def __init__(self, base_uri=None):
+        self.base_uri = base_uri
     @staticmethod
     def match(instance):
         assert instance
@@ -89,6 +92,10 @@ def generate_schema(habitat, sheet, config):
         dty = "xsd:float" if dty == "xd:float" else dty
         if dty == "xsd:anyuri":
             data_type = XSDAnyURI(base_uri=base_uri)
+        # HI ADDITION: list columns also get their BaseURI, as written in the schema (not lowercased) (#16)
+        elif dty == "xsd:list":
+            list_base_uri = row["BaseURI"].strip()
+            data_type = EMOBONList(base_uri=None if list_base_uri == "nan" else list_base_uri)
         else:
             data_type = dtype_lookup[dty]
         if habitat == "w" and sheet == "measured" and lct == "ph":
