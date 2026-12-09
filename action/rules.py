@@ -97,6 +97,18 @@ def parse_envo_term(term, prefix):
     return None, False
 
 
+# HI ADDITION: default ENVO prefix, used while the schema has no BaseURI for the ENVO columns (#16)
+ENVO_PREFIX = "http://purl.obolibrary.org/obo/ENVO_"
+
+
+# HI ADDITION: get the BaseURI of a column from the schema, or a default if the schema has none (#16)
+def schema_base_uri(table, column, default):
+    for c in table.schema.columns:
+        if c.label == column:
+            return getattr(c.data_type, "base_uri", None) or default
+    return default
+
+
 class CommonRuleArray:
     """
     rules in common to all habitats
@@ -393,10 +405,10 @@ class CommonRuleArray:
         
         def envo(column, aliases):
             def fn(data_model: DataModel) -> List[Violation]:
-                prefix = "http://purl.obolibrary.org/obo/ENVO_"
                 violations = []
                 for alias in aliases:
                     df = data_model[alias]
+                    prefix = schema_base_uri(df, column, ENVO_PREFIX)  # HI FIX: prefix from the schema's BaseURI, or the default (#16)
                     for index, row in df.iterrows():
                         envo = row[column]
                         if not data_model.isna(envo):
