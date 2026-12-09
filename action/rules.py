@@ -400,15 +400,13 @@ class CommonRuleArray:
                     for index, row in df.iterrows():
                         envo = row[column]
                         if not data_model.isna(envo):
-                            # TODO handle the case where the input is already repaired (i.e. a list of URIs)
+                            
                             try:
-                                # HI FIX: use split_list so spaces and a trailing ";" don't break the rule (#6, #17)
-                                accession_numbers = [term.strip().split('[ENVO')[-1][1:-1] for term in split_list(envo)]
-                                for an in accession_numbers:
-                                    try:
-                                        int(an)
-                                    except:
-                                        raise AssertionError
+                                # HI FIX: read each term with parse_envo_term; it also accepts [ENVO_code] and URLs (#16)
+                                parsed = [parse_envo_term(term, prefix) for term in split_list(envo)]
+                                accession_numbers = [code for code, _ in parsed]
+                                if not accession_numbers or None in accession_numbers:
+                                    raise AssertionError
                                 # HI FIX: write the URLs as a list ending with ";" (#6, #17)
                                 repair = join_list([f"{prefix}{an}" for an in accession_numbers])
                                 violations.append(
@@ -422,6 +420,18 @@ class CommonRuleArray:
                                         repair=repair,
                                     )
                                 )
+                                # HI ADDITION: [ENVO_code] is repaired, but reported as a warning so the observatory can fix it (#16)
+                                if not all(as_agreed for _, as_agreed in parsed):
+                                    violations.append(
+                                        Violation(
+                                            diagnosis="envo term format",
+                                            table=alias,
+                                            column=column,
+                                            row=index + 1,
+                                            value=envo,
+                                            extended_diagnosis="write ENVO terms as term [ENVO:code], not [ENVO_code]",
+                                        )
+                                    )
                             except (ValueError, IndexError, AssertionError):
                                 violations.append(
                                     Violation(
