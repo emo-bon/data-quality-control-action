@@ -74,8 +74,8 @@ def filter_logsheets(
     )
 
 
-# HI ADDITION: diagnoses reported as warnings; everything else in the report is an error (#32)
-WARNING_DIAGNOSES = {"NA in mandatory column"}
+# HI ADDITION: diagnoses reported as warnings; everything else in the report is an error (#32, #16)
+WARNING_DIAGNOSES = {"NA in mandatory column", "envo term format"}
 
 
 def create_report(input_path, output_path):
