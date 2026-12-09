@@ -30,6 +30,7 @@ class EMOBONList(DataType):
     # HI ADDITION: keep the BaseURI from the schema, so rules can build URLs from it (#16)
     def __init__(self, base_uri=None):
         self.base_uri = base_uri
+    
     @staticmethod
     def match(instance):
         assert instance
