@@ -78,6 +78,25 @@ def ncbi_scientific_name(tax_id):
     return record.get("scientificname"), True
 
 
+# HI ADDITION: read the ENVO code from one term and tell whether it is written as agreed (#16)
+def parse_envo_term(term, prefix):
+    """Return (code, as_agreed) for one ENVO term, or (None, False) if no code is found.
+
+    - "marine biome [ENVO:00000447]"                  -> ("00000447", True)
+    - "lagoon [ENVO_00000038]"                        -> ("00000038", False)  repaired, but reported as a warning
+    - "http://purl.obolibrary.org/obo/ENVO_00000447" -> ("00000447", True)   already a URL
+    """
+    match = re.search(r"\[ENVO:(\d+)\]$", term)
+    if match:
+        return match.group(1), True
+    match = re.search(r"\[ENVO_(\d+)\]$", term)
+    if match:
+        return match.group(1), False
+    if term.startswith(prefix) and term[len(prefix):].isdigit():
+        return term[len(prefix):], True
+    return None, False
+
+
 class CommonRuleArray:
     """
     rules in common to all habitats
