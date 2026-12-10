@@ -1,4 +1,5 @@
 import pandas as pd
+from typing import Optional
 from py_data_rules.data_model import DataModel
 from py_data_rules.data_type import (
     DataType,
@@ -28,7 +29,14 @@ class EMOBONRange(DataType):
 
 class EMOBONList(DataType):
     # HI ADDITION: keep the BaseURI from the schema, so rules can build URLs from it (#16)
-    def __init__(self, base_uri=None):
+    def __init__(self, base_uri: Optional[str] = None) -> None:
+        """Data type for list columns (DataTypeOut "xsd:list" in the schema).
+
+        Args:
+            base_uri (Optional[str]): The column's BaseURI from logsheet_schema_extended.csv.
+                Rules use it to turn list items into URLs, e.g. for chem_administration
+                "http://purl.obolibrary.org/obo/CHEBI_" + "75620". None if the column has no BaseURI.
+        """
         self.base_uri = base_uri
     
     @staticmethod

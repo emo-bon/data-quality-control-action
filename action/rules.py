@@ -5,8 +5,9 @@ import requests
 import uritemplate
 import py_data_rules.rule_factory as rf
 from inspect import getmembers, isfunction
-from typing import List
+from typing import List, Optional, Tuple
 from py_data_rules.data_model import DataModel
+from py_data_rules.table import Table
 from py_data_rules.rule import Rule
 from py_data_rules.violation import Violation
 from .data_model import EMOBONList, join_list, split_list
@@ -78,13 +79,24 @@ def ncbi_scientific_name(tax_id):
     return record.get("scientificname"), True
 
 
-# HI ADDITION: read the ENVO code from one term and tell whether it is written as agreed (#16)
-def parse_envo_term(term, prefix):
-    """Return (code, as_agreed) for one ENVO term, or (None, False) if no code is found.
+# HI ADDITION: read the ENVO code from one term and tell whether it is written as "term [ENVO:code]", as in the schema examples (#16)
+def parse_envo_term(term: str, prefix: str) -> Tuple[Optional[str], bool]:
+    """Read the ENVO code from one ENVO term.
 
-    - "marine biome [ENVO:00000447]"                  -> ("00000447", True)
-    - "lagoon [ENVO_00000038]"                        -> ("00000038", False)  repaired, but reported as a warning
-    - "http://purl.obolibrary.org/obo/ENVO_00000447" -> ("00000447", True)   already a URL
+    Args:
+        term (str): One list item from an ENVO column, e.g. "marine biome [ENVO:00000447]".
+        prefix (str): The ENVO URL prefix, e.g. "http://purl.obolibrary.org/obo/ENVO_",
+            used to recognise terms that are already written as a URL.
+
+    Returns:
+        Tuple[Optional[str], bool]: (code, as_agreed).
+            code: the ENVO number as text, e.g. "00000447", or None if no code is found.
+            as_agreed: True for "[ENVO:code]" or a full URL, False for "[ENVO_code]".
+
+    Examples:
+        "marine biome [ENVO:00000447]"                  -> ("00000447", True)
+        "lagoon [ENVO_00000038]"                        -> ("00000038", False)
+        "http://purl.obolibrary.org/obo/ENVO_00000447" -> ("00000447", True)
     """
     match = re.search(r"\[ENVO:(\d+)\]$", term)
     if match:
@@ -102,7 +114,19 @@ ENVO_PREFIX = "http://purl.obolibrary.org/obo/ENVO_"
 
 
 # HI ADDITION: get the BaseURI of a column from the schema, or a default if the schema has none (#16)
-def schema_base_uri(table, column, default):
+def schema_base_uri(table: Table, column: str, default: str) -> str:
+    """Get the BaseURI of a column from the schema, or a default if the schema has none.
+
+    Args:
+        table (Table): One logsheet table from the data model, e.g. data_model["so"];
+            its schema holds the column definitions.
+        column (str): The column name, e.g. "env_local".
+        default (str): The value to use if the column has no BaseURI in the schema,
+            e.g. ENVO_PREFIX.
+
+    Returns:
+        str: The BaseURI from the schema, or the default.
+    """
     for c in table.schema.columns:
         if c.label == column:
             return getattr(c.data_type, "base_uri", None) or default
