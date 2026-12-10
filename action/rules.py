@@ -15,6 +15,12 @@ from .data_model import EMOBONList, join_list, split_list
 
 logger = logging.getLogger(__name__)
 
+# HI ADDITION: hard-coded values used by the rules, kept together for a better overview (#16)
+# NCBI E-utilities API; see https://www.ncbi.nlm.nih.gov/books/NBK25501/
+NCBI_ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+# HI ADDITION: default ENVO prefix, used while the schema has no BaseURI for the ENVO columns (#16)
+ENVO_PREFIX = "http://purl.obolibrary.org/obo/ENVO_"
+
 
 # HI ADDITION: convert a cell to float for numeric comparisons
 def safe_float(value):
@@ -45,10 +51,6 @@ def parse_depth(value):
     if number is None:
         return "invalid", None
     return "number", number
-
-
-# NCBI E-utilities API; see https://www.ncbi.nlm.nih.gov/books/NBK25501/
-NCBI_ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 
 
 # HI ADDITION: a helper-get the scientific name of a tax_id from the NCBI E-utilities API (#34)
@@ -107,10 +109,6 @@ def parse_envo_term(term: str, prefix: str) -> Tuple[Optional[str], bool]:
     if term.startswith(prefix) and term[len(prefix):].isdigit():
         return term[len(prefix):], True
     return None, False
-
-
-# HI ADDITION: default ENVO prefix, used while the schema has no BaseURI for the ENVO columns (#16)
-ENVO_PREFIX = "http://purl.obolibrary.org/obo/ENVO_"
 
 
 # HI ADDITION: get the BaseURI of a column from the schema, or a default if the schema has none (#16)
