@@ -23,18 +23,13 @@ if args.dev:
 
 # HI FIX: crate workflows pass ".nan" when an observatory has no logsheet for a habitat; only accept real links, as populate-action does (#41)
 def logsheet_url(name: str) -> str:
-    """Read a logsheet URL from the environment.
+    """Read a logsheet URL; return "" if it is not a real link (e.g. ".nan").
 
     Args:
-        name: name of the environment variable, e.g. "WATER_LOGSHEET_URL".
+        name: environment variable, e.g. "WATER_LOGSHEET_URL".
 
     Returns:
-        The URL if it starts with "http", otherwise an empty string.
-
-    Examples:
-        >>> os.environ["SEDIMENT_LOGSHEET_URL"] = ".nan"
-        >>> logsheet_url("SEDIMENT_LOGSHEET_URL")
-        ''
+        The URL, or "" if it does not start with "http".
     """
     url = os.getenv(name, "").strip()
     return url if url.startswith("http") else ""
