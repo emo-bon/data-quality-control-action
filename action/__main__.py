@@ -21,12 +21,30 @@ if args.dev:
     assert Path(".env").exists(), ".env file is missing"
     load_dotenv(override=True)
 
+# HI FIX: crate workflows pass ".nan" when an observatory has no logsheet for a habitat; only accept real links, as populate-action does (#41)
+def logsheet_url(name: str) -> str:
+    """Read a logsheet URL from the environment.
+
+    Args:
+        name: name of the environment variable, e.g. "WATER_LOGSHEET_URL".
+
+    Returns:
+        The URL if it starts with "http", otherwise an empty string.
+
+    Examples:
+        >>> os.environ["SEDIMENT_LOGSHEET_URL"] = ".nan"
+        >>> logsheet_url("SEDIMENT_LOGSHEET_URL")
+        ''
+    """
+    url = os.getenv(name, "").strip()
+    return url if url.startswith("http") else ""
+
 GITHUB_WORKSPACE = Path(os.getenv("GITHUB_WORKSPACE"))
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY")
-WATER_LOGSHEET_URL = os.getenv("WATER_LOGSHEET_URL")
-SEDIMENT_LOGSHEET_URL = os.getenv("SEDIMENT_LOGSHEET_URL")
-HARD_LOGSHEET_URL = os.getenv("HARD_LOGSHEET_URL")
+WATER_LOGSHEET_URL = logsheet_url("WATER_LOGSHEET_URL")
+SEDIMENT_LOGSHEET_URL = logsheet_url("SEDIMENT_LOGSHEET_URL")
+HARD_LOGSHEET_URL = logsheet_url("HARD_LOGSHEET_URL")
 DATA_QUALITY_CONTROL_THRESHOLD_DATE = os.getenv("DATA_QUALITY_CONTROL_THRESHOLD_DATE")
 DATA_QUALITY_CONTROL_ASSIGNEE = os.getenv("DATA_QUALITY_CONTROL_ASSIGNEE")
 
